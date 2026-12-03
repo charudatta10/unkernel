@@ -60,7 +60,8 @@ their top):
   tabs), `wterms.ts` (terminals 1-9), `bottom.ts` (keeps a terminal, or
   System's Kernel log, at its bottom when it gets shorter, and tells the
   log whether to follow new lines), `autohide.ts` (the console minimizing
-  itself after boot), `sysapps.ts` (the Settings and System windows),
+  itself after boot), `filetransfer.ts` (the File Transfer window),
+  `sysapps.ts` (the Settings and System windows),
   `launcher.ts` (how an app runs), `docs.ts` (the Docs window: the docs
   site in a credentialless iframe, in the page's theme), `installer.ts` (an app's install, out
   of sight), `showcase.ts`.
@@ -89,7 +90,8 @@ their top):
   `DesktopSettings.tsx`, `SystemInfo.tsx`, `Overview.tsx`, `About.tsx`,
   `Display.tsx` and `Pad.tsx` (the display's content: rotation, mouse and
   touch input, touch controls), `Preview.tsx` (the Browser's content), `Docs.tsx` (the Docs window's),
-  `WaylandOutput.tsx`, `Dialog.tsx`, `Overlays.tsx` (the confirm and paste
+  `FileTransfer.tsx` (the File Transfer window's), `WaylandOutput.tsx`,
+  `Dialog.tsx`, `Overlays.tsx` (the confirm and paste
   dialogs, the Resume card, the toast), `icons.tsx`.
 
 `src/env.d.ts` declares `__KW_BUILD__`,

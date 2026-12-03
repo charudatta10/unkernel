@@ -94,6 +94,9 @@ type Place = { kind: "app"; win: string } | { kind: "terminal"; n: number } | { 
 /** What a drag over `t` is over. */
 function place(t: EventTarget | null, files: boolean): Place {
 	const el = t instanceof Element ? t : null;
+	// File Transfer handles its own drops (a files-and-folders tree on its
+	// left; guest items on its right), so nothing here copies them twice.
+	if (el?.closest("[data-kw-file-transfer]")) return { kind: "own" };
 	const s = el && getCurrent()?.view.surfaceOf(el);
 	if (s) return { kind: "app", win: `wl-c${s.conn}s${s.root}` };
 	const tw = termWindow(el?.closest('section[id^="win-"]')?.id.slice(4));

@@ -349,6 +349,9 @@ export default defineConfig({
 		react(),
 		tailwindcss(),
 		nitro({
+			// `build:static` selects Nitro's static preset. The normal build
+			// keeps the Node server for /vm/** guest preview requests.
+			...(process.env.NITRO_PRESET ? { preset: process.env.NITRO_PRESET } : {}),
 			...(wlandPkg ? { buildDir: path.join(wlandLocal, "build"), output: { dir: path.join(wlandLocal, "output") } } : {}),
 			// The kernel (9 MiB) is sent br/zstd/gzip-encoded by the Node server.
 			// Every file in the output's public directory is compressed (types
