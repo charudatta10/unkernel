@@ -168,6 +168,8 @@ export default defineConfig({
 		// there must not reload an open dev page, which would end its VM.
 		watch: { ignored: ["**/.output/**", "**/.vercel/**", "**/kernel/page/**"] },
 	},
+	// Project Pages serve from /<repository>/; normal hosting stays at /.
+	base: process.env.KW_BASE_PATH ?? "/",
 	build: { target: "esnext" },
 	// profile.html: the defaults profiler (src/profile.ts), smp-probe.html: the
 	// SMP slowdown probe (src/smp-probe.ts), and jit-probe.html: chaining off
