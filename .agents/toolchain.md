@@ -22,8 +22,12 @@
   git -C vendor/src/llvm22 format-patch -N -o "$PWD/kernel/patches/llvm" llvmorg-22.1.8..HEAD
   ```
 
-  build.sh decides whether the patches are already applied by looking for
-  "linker scripts" in `git log -3`, so keep the subject of patch 0001.
+  build.sh applies each patch whose subject's first line is not in the
+  log after the pinned commit, so keep the subjects; one whose subject is
+  there with other content (`git patch-id`) stops it, with the reset to
+  run. It stamps the toolchain with the patches' checksum
+  (`vendor/toolchain/bin/.llvm-patches`): a kernel build rebuilds a
+  toolchain whose patches were added or changed since.
 - Kbuild runs everything through `kernel/tools/fake-llvm/llvm-wrapper.py`.
 
 ## Binaryen
@@ -34,6 +38,12 @@
 fails, `lower` fails and removes a stale `vmlinux32.wasm`.
 
 ## Zig 0.16
+
+`kernel/tools/env.sh` picks `$ZIG`, else `vendor/toolchain/zig`, else the
+first real Zig 0.16 on `PATH` (other versions, and wrapper scripts, are
+skipped); with none, `need_zig` fetches the pinned release (`ZIG_VERSION`
+and its checksums in env.sh) into `vendor/toolchain/zig`. A `$ZIG` of
+another version is an error.
 
 The API differs from 0.13-0.15. Examples of all of these are in
 `src/emu/harness_native.zig` and `build.zig`:
