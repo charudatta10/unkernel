@@ -29,12 +29,34 @@ jobs:
       - name: Install web dependencies
         working-directory: web
         run: bun install --no-save
+      # GitHub Pages is not an origin accepted by mirror.unkernel.dev. Put the
+      # release files in the static site instead of making the browser fetch
+      # them from the release mirror (which otherwise returns 403).
+      - name: Download release assets
+        working-directory: web
+        run: |
+          set -euo pipefail
+          mkdir -p .github-pages-release
+          api=https://api.github.com/repos/pithings/unkernel/releases/latest
+          tag=$(curl --fail --silent --show-error --location "$api" | jq -r '.tag_name')
+          test -n "$tag" -a "$tag" != "null"
+          for file in \
+            unkernel.wasm distros.json alpine.erofs debian.erofs \
+            virgl.mjs virgl.wasm kwvk-naga.wasm; do
+            curl --fail --silent --show-error --location \
+              "https://github.com/pithings/unkernel/releases/download/$tag/$file" \
+              --output ".github-pages-release/$file"
+          done
       - name: Build static site
         working-directory: web
         env:
           KW_BASE_PATH: /${{ github.event.repository.name }}/
         run: |
-          bun run build:static
+          KW_KERNEL=.github-pages-release/unkernel.wasm \
+          KW_DISTROS=.github-pages-release \
+          KW_GL=.github-pages-release \
+          KW_VK=.github-pages-release \
+            bun run build:static
           touch .output/public/.nojekyll
       - uses: actions/upload-pages-artifact@v3
         with:
