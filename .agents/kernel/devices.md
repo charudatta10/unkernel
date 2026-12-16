@@ -49,11 +49,17 @@ suspends, so it is fine in blk-mq's atomic dispatch context (no
 (return <= 0 = status) or returns 1, later writes the status into the PDU
 and raises IRQ 3; the handler drains `wasm_driver_block_reap()`. Read,
 write, flush (volatile write cache), discard and write-zeroes (if the
-backend has them).
+backend has them). On an SMP kernel other CPUs' requests go through CPU 0,
+except reads of a `KWBLK_F_ANY_CPU` disk, which the submitting CPU's host
+serves (smp.md, Devices).
 
 **Sync (IRQ 4)**: the handler queues a work item that runs `ksys_sync()`
-(writeback of every file system, journal commits, device flushes);
-requests made before it runs coalesce. Host: `Kernel.requestSync()` (js.md).
+(writeback of every file system, journal commits) and then flushes the
+device of every writable one, since `ksys_sync()` flushes only what a
+file system's `->sync_fs()` does; requests made before it runs coalesce.
+The work item calls `wasm_sync_begin()` before and `wasm_sync_end()` after,
+on CPU 0 (`kw_host_call()`), so the host can wait for the end of a sync
+that began after its request. Host: `Kernel.requestSync()` (js.md).
 
 ## kwnet (network)
 
@@ -67,7 +73,8 @@ TCP segments. The host stack (10.0.2.15/24, gateway 10.0.2.2, DNS
 
 ## kwfb (display)
 
-`drivers/video/fbdev/kwfb.c`: `/dev/fb0`, 32 bpp XRGB8888, write and mmap.
+`drivers/video/fbdev/kwfb.c`: `/dev/fb0`, 32 bpp XRGB8888 (straight
+ARGB8888 with the kernel parameter `kwfb.alpha=1`), write and mmap.
 
 - `wasm_driver_fb_init()`; `wasm_driver_fb_mode()` (`width << 16 |
   height`, 0 = 640x480), asked at the first open; `wasm_driver_fb_attach(
